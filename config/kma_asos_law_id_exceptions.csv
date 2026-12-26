@@ -1,0 +1,13 @@
+law_id,station_id,region_id,region,note
+1230010900,156,KR-29,광주광역시,KMA stn_inf LAW_ADDR=전남광주통합특별시
+1213010500,168,KR-46,전라남도,KMA stn_inf LAW_ADDR=전남광주통합특별시
+1287036022,169,KR-46,전라남도,KMA stn_inf LAW_ADDR=전남광주통합특별시
+1285031022,170,KR-46,전라남도,KMA stn_inf LAW_ADDR=전남광주통합특별시
+1215025025,174,KR-46,전라남도,KMA stn_inf LAW_ADDR=전남광주통합특별시
+1283034030,252,KR-46,전라남도,KMA stn_inf LAW_ADDR=전남광주통합특별시
+1275038023,258,KR-46,전라남도,KMA stn_inf LAW_ADDR=전남광주통합특별시
+1277025043,260,KR-46,전라남도,KMA stn_inf LAW_ADDR=전남광주통합특별시
+1279025034,261,KR-46,전라남도,KMA stn_inf LAW_ADDR=전남광주통합특별시
+1274025029,262,KR-46,전라남도,KMA stn_inf LAW_ADDR=전남광주통합특별시
+1219010600,266,KR-46,전라남도,KMA stn_inf LAW_ADDR=전남광주통합특별시
+1286025025,268,KR-46,전라남도,KMA stn_inf LAW_ADDR=전남광주통합특별시
