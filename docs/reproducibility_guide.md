@@ -109,6 +109,16 @@ if ($py -like '*WindowsApps*') {
 & $py src/visualization/plot_cluster_results.py
 ```
 
+### 순서에서 빠져 있던 선행 자료
+
+2026-12-27에 위 순서를 새 폴더에서 실행해 확인한 내용이다.
+
+- `build_national_j45.py`, `build_national_atc4_drug.py`는 충남 시범 자료 `data/processed/j45_chungnam_poc_v4_air.csv`를 대조용으로 읽는다. 이 파일이 없으면 멈춘다. `extract_j45_chungnam.py`부터 `build_j45_chungnam_poc_v4.py`까지 `chungnam` 단계를 먼저 실행하거나, 보관한 파일을 넣어야 한다.
+- `build_national_air_quality.py`는 에어코리아 원자료 또는 월별 캐시와 `chungnam_air_quality_monthly_2024_2025.csv`가 필요하다.
+- 재실행 환경은 Python 3.11.9, pandas 2.3.3, NumPy 2.4.6, scikit-learn 1.9.1이었다. `requirements.txt`와 버전이 다르지만 결과는 같았다.
+- 이 환경에는 lxml, statsmodels, CatBoost, XGBoost, LightGBM, Matplotlib이 없어 의료자원 전처리, SARIMA, 부스팅 모델, 그림 생성은 다시 실행하지 못했다.
+- 사후 재보정 실험: `python src/analysis/evaluate_rolling_calibration.py` (최종 평가 단계 이후 실행)
+
 ## Frozen artifacts and data version
 
 `selected_model.json`, `feature_sets.json`, `conformal_calibration.json`, 최종 모델링 베이스와 2025 예측 파일은 동결 기록의 SHA256과 대조한다. 2025 결과로 모델·alpha·feature·conformal quantile을 변경하지 않는다.
@@ -129,5 +139,5 @@ if ($py -like '*WindowsApps*') {
 - API 인증정보는 `.env`에만 저장하며 문서, 코드, 로그와 Git에 포함하지 않는다.
 - 일부 원본은 수동 다운로드 파일이므로 파일명뿐 아니라 내부 기간·지역·코드 구조를 확인해야 한다.
 - 현재 환경에서 CPU/GPU 상세정보 조회가 권한 제한으로 실패했다. 이를 추정해 기록하지 않는다.
-- 깨끗한 새 환경에서 전체 파이프라인을 처음부터 재실행하는 검증과 완전한 dependency lock은 아직 수행하지 않았다.
+- 전체 파이프라인을 한 환경에서 처음부터 끝까지 재실행하는 검증과 완전한 dependency lock은 아직 수행하지 않았다. 부분 재실행 범위는 위 선행 자료 절에 적었다.
 - 과거 산출물의 최초 생성환경을 증명하는 lockfile 또는 container image가 없으므로 현재 버전표는 향후 재현 출발점이다.
