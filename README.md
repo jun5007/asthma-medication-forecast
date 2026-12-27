@@ -29,6 +29,21 @@
 
 RMSE는 개발 구간 교차검증 0.1780, 2024년 0.1953, 2025년 0.2681로 시간이 지날수록 커졌습니다. 원본 지표는 [`reports/`](reports/)에 있습니다.
 
+## 데이터 출처
+
+| 자료 | 제공처 |
+|---|---|
+| 천식(J45) 의료이용, R03AK·R03DC 의약품 사용량 | 건강보험심사평가원(HIRA) |
+| 주민등록인구, 요양기관 현황 | 국가통계포털(KOSIS) |
+| 기온·습도(ASOS) | 기상청(KMA) |
+| PM10, PM2.5, O3, NO2 | 에어코리아 |
+
+원자료와 가공 데이터는 저장소에 없습니다. 처리 기준은 [데이터 출처 문서](docs/data_sources.md)에 있습니다.
+
+## 사용 기술
+
+Python, pandas, scikit-learn(Ridge), statsmodels(SARIMA), LightGBM·XGBoost·CatBoost(비교 모델), Matplotlib. 버전은 [requirements.txt](requirements.txt)에 있습니다.
+
 ## 검증 설계
 
 ```mermaid
@@ -92,9 +107,9 @@ python scripts/reproduce_final_ridge.py .
 - 이번 달 자료를 바로 쓸 수 있다고 가정했습니다. 실제로 운영하려면 통계 공표가 늦어지는 만큼을 반영해야 합니다.
 - 최종 평가는 2025년 한 해뿐이며, 환경 변수와의 관계는 인과관계가 아닙니다.
 
-## AI 활용
+## 기여와 AI 활용
 
-코드 작성과 분석 문서 정리에 AI 코딩 도구(Codex)를 사용했습니다. 저장소 정리, 재현 스크립트와 테스트 작성에는 Claude를 사용했습니다.
+혼자 진행한 개인 프로젝트입니다. 코드 작성과 분석 문서 정리에 AI 코딩 도구(Codex)를 사용했습니다. 저장소 정리, 재현 스크립트와 테스트 작성에는 Claude를 사용했습니다.
 
 ## 이용 조건
 
