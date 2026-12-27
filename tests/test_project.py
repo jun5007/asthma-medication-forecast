@@ -76,6 +76,18 @@ class LeakageTests(unittest.TestCase):
         out, _ = build_novel_features(base, base["split"].eq("development"))
         return add_history_features(out)
 
+    def test_invalid_calendar_keys_fail_before_shifting(self):
+        from features.build_model_features import add_target_and_calendar, add_history_features
+        import pandas as pd
+        variants = [self.frame.iloc[::-1], self.frame.drop(index=1),
+                    pd.concat([self.frame, self.frame.iloc[[0]]], ignore_index=True),
+                    self.frame.assign(year_month=self.frame["year_month"].mask(self.frame.index == 0))]
+        for frame in variants:
+            with self.subTest(rows=len(frame)), self.assertRaises(ValueError):
+                add_target_and_calendar(frame)
+            with self.assertRaises(ValueError):
+                add_history_features(frame)
+
     def test_target_is_next_month_of_same_region(self):
         out = self.build(self.frame)
         for _, g in out.groupby("region_id"):
