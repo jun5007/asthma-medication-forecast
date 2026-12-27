@@ -9,7 +9,23 @@ import pandas as pd
 ENVIRONMENT_COLUMNS = ["avg_temp", "avg_humidity", "pm10", "pm25", "o3", "no2"]
 
 
+def validate_monthly_panel(frame: pd.DataFrame) -> None:
+    """Row shifts only represent calendar lags on an ordered, gap-free panel."""
+    if frame.empty or frame[["region_id", "year_month"]].isna().any().any():
+        raise ValueError("Monthly panel is empty or has missing regional/month keys")
+    periods = pd.PeriodIndex(frame["year_month"], freq="M")
+    if periods.isna().any():
+        raise ValueError("Invalid calendar month")
+    keys = pd.DataFrame({"region_id": frame["region_id"].to_numpy(), "period": periods.asi8})
+    if keys.duplicated().any():
+        raise ValueError("Duplicate region/month key")
+    differences = keys.groupby("region_id", sort=False)["period"].diff().dropna()
+    if not differences.eq(1).all():
+        raise ValueError("Each region must have ordered, consecutive months")
+
+
 def add_target_and_calendar(frame: pd.DataFrame) -> pd.DataFrame:
+    validate_monthly_panel(frame)
     result = frame.copy()
     result["feature_month"] = pd.PeriodIndex(result["year_month"], freq="M").astype(str)
     result["target_month"] = (pd.PeriodIndex(result["feature_month"], freq="M") + 1).astype(str)
@@ -24,6 +40,7 @@ def add_target_and_calendar(frame: pd.DataFrame) -> pd.DataFrame:
 
 
 def add_history_features(frame: pd.DataFrame) -> pd.DataFrame:
+    validate_monthly_panel(frame)
     result = frame.copy()
     grouped = result.groupby("region_id", sort=False)
     result["R03AK_current"] = result["R03AK_usage_per_1000"]
@@ -45,6 +62,7 @@ def add_history_features(frame: pd.DataFrame) -> pd.DataFrame:
 
 
 def add_lagged_medical_resources(frame: pd.DataFrame) -> pd.DataFrame:
+    validate_monthly_panel(frame)
     result = frame.copy()
     grouped = result.groupby("region_id", sort=False)
     sources = {
