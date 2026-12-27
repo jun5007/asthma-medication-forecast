@@ -39,6 +39,15 @@ class RepositoryTests(unittest.TestCase):
         self.assertIn(f"{float(c90['empirical_coverage']) * 100:.1f}%", readme)
         self.assertIn(f"{c90['n']}개 지역·월 중 {c90['outside_count']}개", readme)
 
+    def test_readme_uncertainty_matches_reports(self):
+        readme = (ROOT / "README.md").read_text(encoding="utf-8").replace("−", "-")
+        for r in rows("rmse_difference_ci.csv"):
+            for key in ("rmse_difference", "ci95_low", "ci95_high"):
+                self.assertIn(f"{float(r[key]):.4f}", readme)
+        for r in rows("posthoc_rolling_calibration.csv"):
+            if r["nominal_coverage"] == "0.9":
+                self.assertIn(f"{float(r['empirical_coverage']) * 100:.1f}%", readme)
+
     def test_relative_links_exist(self):
         for md in ROOT.glob("**/*.md"):
             for link in re.findall(r"\]\((?!https?://|#)([^)#]+)", md.read_text(encoding="utf-8-sig")):
@@ -80,6 +89,19 @@ class LeakageTests(unittest.TestCase):
         before, after = self.build(self.frame), self.build(changed)
         past = before["year_month"] < "2023-12"
         pd.testing.assert_frame_equal(before[past], after[past])
+
+    def test_rolling_interval_uses_only_earlier_months(self):
+        import pandas as pd
+        from analysis.evaluate_rolling_calibration import rolling_intervals
+        months = pd.period_range("2024-01", "2025-12", freq="M").astype(str)
+        frame = pd.DataFrame({"target_month": months.repeat(5), "residual": [i % 7 / 10 for i in range(120)]})
+        changed = frame.copy()
+        changed.loc[changed["target_month"] >= "2025-06", "residual"] += 100
+        for recenter in (False, True):
+            before, after = (rolling_intervals(f, list(months[12:]), 0.9, recenter=recenter) for f in (frame, changed))
+            known = before["target_month"] <= "2025-06"  # 6월 구간은 5월까지의 오차로 정해진다
+            pd.testing.assert_frame_equal(before.loc[known, ["q", "center"]], after.loc[known, ["q", "center"]])
+            self.assertFalse(before.loc[~known, "q"].equals(after.loc[~known, "q"]))
 
 
 if __name__ == "__main__":
