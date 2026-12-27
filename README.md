@@ -137,3 +137,7 @@ python scripts/reproduce_final_ridge.py .
 ## 이용 조건
 
 별도의 오픈소스 라이선스를 지정하지 않았습니다. 공공데이터는 각 제공기관의 이용조건을 따릅니다.
+
+### 추가 검증 / Additional safety checks
+
+합성 데이터에서 학습 구간 누락, 검증 구간의 시간 분리, 예측·정답 배열 형태 불일치 및 RMSE 계산을 점검합니다. 기존 2025년 지표를 재계산한 결과가 아닙니다. / Synthetic checks cover nonempty training, temporal separation, vector alignment and RMSE; historic scores are unchanged.

@@ -85,6 +85,8 @@ def fold_masks(frame: pd.DataFrame, fold: dict[str, object]) -> tuple[pd.Series,
     train = frame["target_R03AK_t1"].notna() & frame["target_month"].le(str(fold["train_end"]))
     year = int(fold["validation_year"])
     valid = frame["target_R03AK_t1"].notna() & frame["target_month"].between(f"{year}-01", f"{year}-12")
+    if not train.any():
+        raise RuntimeError(f"{fold['fold']} contains no training rows")
     if int(valid.sum()) != 204:
         raise RuntimeError(f"{fold['fold']} validation rows={int(valid.sum())}, expected 204")
     if frame.loc[train, "target_month"].max() >= frame.loc[valid, "target_month"].min():
@@ -104,6 +106,8 @@ def build_fold_frame(base: pd.DataFrame, fold: dict[str, object]) -> tuple[pd.Da
 def regression_metrics(actual: pd.Series | np.ndarray, prediction: np.ndarray) -> dict[str, float]:
     y = np.asarray(actual, dtype=float)
     p = np.asarray(prediction, dtype=float)
+    if y.ndim != 1 or y.shape != p.shape:
+        raise ValueError("Actual/prediction must be aligned one-dimensional arrays")
     good = np.isfinite(y) & np.isfinite(p)
     if good.sum() == 0:
         return {"RMSE": np.nan, "MAE": np.nan, "R2": np.nan, "n": 0}
