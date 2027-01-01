@@ -1,3 +1,5 @@
+**한국어 / Original** · [English overview](README_EN.md)
+
 # 지역별 천식 의약품 사용량 예측
 
 **Regional asthma medication usage forecasting with Korean public data** · 개인 프로젝트
